@@ -11,6 +11,7 @@ import ImpactAnalyzer from './components/ImpactAnalyzer';
 import RamLccAnalyzer from './components/RamLccAnalyzer';
 import ManualGenerator from './components/ManualGenerator';
 import IpsChatAssistant from './components/IpsChatAssistant';
+import { MOCK_PROJECTS } from './data/mockIpsData';
 
 import { 
   Shield, CheckCircle, GitCompare, Activity, FileText, Bot, RefreshCw, FolderKanban, Loader2
@@ -24,6 +25,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isResetting, setIsResetting] = useState<boolean>(false);
+  const [isOfflineFallback, setIsOfflineFallback] = useState<boolean>(false);
 
   // Fetch projects list and active project on load
   const loadProjects = async (targetId?: string) => {
@@ -31,22 +33,56 @@ export default function App() {
     try {
       // 1. Get project listing
       const res = await fetch('/api/projects');
+      const contentType = res.headers.get('content-type');
+      if (contentType && contentType.includes('text/html')) {
+        throw new Error('Cookie check redirect detected (HTML response)');
+      }
+
       const data = await res.json();
       if (data.success && data.projects.length > 0) {
         setProjectsList(data.projects);
+        setIsOfflineFallback(false);
         
         // 2. Select first or target project
         const activeId = targetId || selectedProjectId || data.projects[0].project.id;
         setSelectedProjectId(activeId);
         
         const detailsRes = await fetch(`/api/projects/${activeId}`);
+        const detailsContentType = detailsRes.headers.get('content-type');
+        if (detailsContentType && detailsContentType.includes('text/html')) {
+          throw new Error('Details cookie check redirect detected');
+        }
+
         const detailsData = await detailsRes.json();
         if (detailsData.success) {
           setActiveProjectData(detailsData.data);
+        } else {
+          throw new Error(detailsData.message || 'Failed to fetch project details');
         }
+      } else {
+        throw new Error('No projects found or API failed');
       }
     } catch (err) {
-      console.error('Failed to load full-stack projects from server:', err);
+      console.warn('API loading failed. Falling back to client-side offline mock database:', err);
+      setIsOfflineFallback(true);
+      
+      const clonedMock = JSON.parse(JSON.stringify(MOCK_PROJECTS));
+      const simplified = clonedMock.map((p: any) => ({
+        project: p.project,
+        bomCount: p.bom.length,
+        psaCount: p.psa.length,
+        fmeaCount: p.fmea.length,
+        errorCount: p.errors.length,
+        actionCount: p.actions.length,
+      }));
+      
+      setProjectsList(simplified);
+      
+      const activeId = targetId || selectedProjectId || clonedMock[0].project.id;
+      setSelectedProjectId(activeId);
+      
+      const activeProj = clonedMock.find((p: any) => p.project.id === activeId) || clonedMock[0];
+      setActiveProjectData(activeProj);
     } finally {
       setIsLoading(false);
     }
@@ -60,14 +96,31 @@ export default function App() {
   const handleProjectChange = async (projectId: string) => {
     setSelectedProjectId(projectId);
     setIsLoading(true);
+
+    if (isOfflineFallback) {
+      const clonedMock = JSON.parse(JSON.stringify(MOCK_PROJECTS));
+      const activeProj = clonedMock.find((p: any) => p.project.id === projectId) || clonedMock[0];
+      setActiveProjectData(activeProj);
+      setIsLoading(false);
+      return;
+    }
+
     try {
       const res = await fetch(`/api/projects/${projectId}`);
+      const contentType = res.headers.get('content-type');
+      if (contentType && contentType.includes('text/html')) {
+        throw new Error('HTML response detected');
+      }
       const data = await res.json();
       if (data.success) {
         setActiveProjectData(data.data);
       }
     } catch (err) {
-      console.error('Error fetching project details:', err);
+      console.error('Error fetching project details, falling back to local:', err);
+      const clonedMock = JSON.parse(JSON.stringify(MOCK_PROJECTS));
+      const activeProj = clonedMock.find((p: any) => p.project.id === projectId) || clonedMock[0];
+      setActiveProjectData(activeProj);
+      setIsOfflineFallback(true);
     } finally {
       setIsLoading(false);
     }
@@ -76,13 +129,17 @@ export default function App() {
   // Sync state modifications back to full-stack backend
   const handleUpdateProjectData = async (updatedData: ProjectData) => {
     setActiveProjectData(updatedData);
+
+    if (isOfflineFallback) {
+      return;
+    }
+
     try {
       await fetch(`/api/projects/${updatedData.project.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updatedData),
       });
-      // Silent success - updates server in background
     } catch (err) {
       console.error('Failed to sync updated project data with Express backend:', err);
     }
@@ -94,6 +151,16 @@ export default function App() {
       return;
     }
     setIsResetting(true);
+
+    if (isOfflineFallback) {
+      const clonedMock = JSON.parse(JSON.stringify(MOCK_PROJECTS));
+      setActiveProjectData(clonedMock[0]);
+      setSelectedProjectId(clonedMock[0].project.id);
+      setIsResetting(false);
+      alert('가상 오프라인 데이터베이스가 초기값으로 완전히 재설정되었습니다.');
+      return;
+    }
+
     try {
       const res = await fetch('/api/projects/reset', { method: 'POST' });
       const data = await res.json();
@@ -102,7 +169,11 @@ export default function App() {
         alert('모든 군수 프로젝트 정합성 데이터베이스가 밀리터리 설계규정 초안으로 안전하게 복구되었습니다.');
       }
     } catch (err) {
-      console.error('Reset database failed:', err);
+      console.error('Reset database failed, using local reset:', err);
+      const clonedMock = JSON.parse(JSON.stringify(MOCK_PROJECTS));
+      setActiveProjectData(clonedMock[0]);
+      setSelectedProjectId(clonedMock[0].project.id);
+      alert('네트워크 연결 제한으로 인해 가상 데이터베이스 초기값으로 설정되었습니다.');
     } finally {
       setIsResetting(false);
     }
@@ -193,6 +264,21 @@ export default function App() {
 
       {/* Main Container viewport */}
       <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8" id="primary-main-viewport">
+        {isOfflineFallback && !isLoading && (
+          <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-3 shadow-xs" id="offline-fallback-warning-banner">
+            <span className="text-lg shrink-0 mt-0.5">⚠️</span>
+            <div className="space-y-1">
+              <h4 className="font-bold text-amber-900 text-xs sm:text-sm">브라우저 보안 환경 제한 감지 (가상 로컬 모드로 정상 실행 중)</h4>
+              <p className="text-amber-800 text-xs leading-relaxed">
+                현재 브라우저 보안 규정(3rd-Party 쿠키 차단 등)으로 인해 실시간 클라우드 DB 연결이 제한되었습니다. 
+                모든 군수 정합성 검증, 설계 변경 시뮬레이션, 기술 교범 검사는 <strong>가상 오프라인 DB 모드로 완벽하게 정상 작동</strong>하고 있습니다. 
+                만약 클라우드 서버와 데이터를 완벽히 동기화하고 AI(Gemini) 상담/보고서 기능을 정상 사용하려면, 
+                <strong>우측 상단의 '새 탭에서 열기 (Open in New Tab)' 아이콘</strong>을 눌러 전체화면으로 실행해 주십시오.
+              </p>
+            </div>
+          </div>
+        )}
+
         {isLoading || !activeProjectData ? (
           <div className="flex flex-col items-center justify-center py-40 text-center">
             <Loader2 size={36} className="text-blue-600 animate-spin" />
