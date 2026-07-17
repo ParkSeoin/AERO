@@ -1,0 +1,248 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import React, { useState, useEffect } from 'react';
+import { ProjectData } from './types';
+import DashboardView from './components/DashboardView';
+import IntegrityChecker from './components/IntegrityChecker';
+import ImpactAnalyzer from './components/ImpactAnalyzer';
+import RamLccAnalyzer from './components/RamLccAnalyzer';
+import ManualGenerator from './components/ManualGenerator';
+import IpsChatAssistant from './components/IpsChatAssistant';
+
+import { 
+  Shield, CheckCircle, GitCompare, Activity, FileText, Bot, RefreshCw, FolderKanban, Loader2
+} from 'lucide-react';
+
+export default function App() {
+  const [projectsList, setProjectsList] = useState<any[]>([]);
+  const [selectedProjectId, setSelectedProjectId] = useState<string>('proj-k9-eng');
+  const [activeProjectData, setActiveProjectData] = useState<ProjectData | null>(null);
+  
+  const [activeTab, setActiveTab] = useState<string>('dashboard');
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isResetting, setIsResetting] = useState<boolean>(false);
+
+  // Fetch projects list and active project on load
+  const loadProjects = async (targetId?: string) => {
+    setIsLoading(true);
+    try {
+      // 1. Get project listing
+      const res = await fetch('/api/projects');
+      const data = await res.json();
+      if (data.success && data.projects.length > 0) {
+        setProjectsList(data.projects);
+        
+        // 2. Select first or target project
+        const activeId = targetId || selectedProjectId || data.projects[0].project.id;
+        setSelectedProjectId(activeId);
+        
+        const detailsRes = await fetch(`/api/projects/${activeId}`);
+        const detailsData = await detailsRes.json();
+        if (detailsData.success) {
+          setActiveProjectData(detailsData.data);
+        }
+      }
+    } catch (err) {
+      console.error('Failed to load full-stack projects from server:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadProjects();
+  }, []);
+
+  // Handle project selection change
+  const handleProjectChange = async (projectId: string) => {
+    setSelectedProjectId(projectId);
+    setIsLoading(true);
+    try {
+      const res = await fetch(`/api/projects/${projectId}`);
+      const data = await res.json();
+      if (data.success) {
+        setActiveProjectData(data.data);
+      }
+    } catch (err) {
+      console.error('Error fetching project details:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Sync state modifications back to full-stack backend
+  const handleUpdateProjectData = async (updatedData: ProjectData) => {
+    setActiveProjectData(updatedData);
+    try {
+      await fetch(`/api/projects/${updatedData.project.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedData),
+      });
+      // Silent success - updates server in background
+    } catch (err) {
+      console.error('Failed to sync updated project data with Express backend:', err);
+    }
+  };
+
+  // Factory reset server-side projects
+  const handleResetProjects = async () => {
+    if (!confirm('사내 데이터 정합성 규칙을 포함한 모든 프로젝트 정보를 군 표준 규격 초안으로 완전히 초기화하시겠습니까?')) {
+      return;
+    }
+    setIsResetting(true);
+    try {
+      const res = await fetch('/api/projects/reset', { method: 'POST' });
+      const data = await res.json();
+      if (data.success) {
+        await loadProjects('proj-k9-eng');
+        alert('모든 군수 프로젝트 정합성 데이터베이스가 밀리터리 설계규정 초안으로 안전하게 복구되었습니다.');
+      }
+    } catch (err) {
+      console.error('Reset database failed:', err);
+    } finally {
+      setIsResetting(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 flex flex-col font-sans" id="iis-applet-root">
+      {/* Upper Navigation Header */}
+      <header className="bg-slate-900 border-b border-slate-800 text-white sticky top-0 z-50 shadow-md">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 bg-blue-600 rounded-lg text-white shrink-0">
+              <Shield size={20} />
+            </div>
+            <div>
+              <span className="text-[10px] uppercase font-bold tracking-widest text-blue-400 block">Military IPS Standard</span>
+              <h1 className="text-base font-extrabold tracking-tight text-slate-100 mt-0.5">IPS Intelligence Suite (IIS)</h1>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4">
+            {/* Project Selector dropdown */}
+            <div className="flex items-center gap-2" id="project-selector-wrapper">
+              <FolderKanban size={15} className="text-slate-400" />
+              <select 
+                value={selectedProjectId}
+                onChange={(e) => handleProjectChange(e.target.value)}
+                disabled={isLoading}
+                className="bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-100 rounded-lg p-2 border border-slate-700 focus:outline-none"
+              >
+                {projectsList.map((p) => (
+                  <option key={p.project.id} value={p.project.id}>
+                    {p.project.name} [{p.project.code}]
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Reset DB buttons */}
+            <button 
+              onClick={handleResetProjects}
+              disabled={isResetting}
+              className="text-xs text-slate-400 hover:text-rose-400 transition-colors flex items-center gap-1 font-semibold p-2 border border-slate-800 hover:border-rose-950 rounded-lg"
+              title="데이터 정합성 공장 초기화"
+            >
+              <RefreshCw size={12} className={isResetting ? 'animate-spin' : ''} />
+              <span className="hidden sm:inline">정합성 데이터 초기화</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Primary Tab navigation */}
+      <nav className="bg-white border-b border-slate-100 shadow-xs" id="primary-tab-navigation">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-8 overflow-x-auto">
+          {[
+            { id: 'dashboard', label: '종합 대시보드', icon: Shield },
+            { id: 'integrity', label: '정합성 검증기', icon: CheckCircle, badge: activeProjectData?.errors.filter(e => e.status === 'PENDING').length },
+            { id: 'impact', label: '설계변경 영향분석', icon: GitCompare, badge: activeProjectData?.actions.filter(a => a.status !== 'DONE').length },
+            { id: 'ram', label: 'RAM/LCC 분석지원', icon: Activity },
+            { id: 'manuals', label: '정비교범 & 보고서', icon: FileText },
+            { id: 'chat', label: 'IPS 지능형 상담', icon: Bot },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`py-4 px-1 border-b-2 font-bold text-xs flex items-center gap-2 shrink-0 transition-colors cursor-pointer ${
+                  isActive 
+                    ? 'border-blue-600 text-blue-600' 
+                    : 'border-transparent text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                <Icon size={15} />
+                {tab.label}
+                {tab.badge && tab.badge > 0 ? (
+                  <span className="px-1.5 py-0.5 bg-rose-500 text-white rounded-full text-[9px] font-extrabold shrink-0 animate-pulse">
+                    {tab.badge}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* Main Container viewport */}
+      <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8" id="primary-main-viewport">
+        {isLoading || !activeProjectData ? (
+          <div className="flex flex-col items-center justify-center py-40 text-center">
+            <Loader2 size={36} className="text-blue-600 animate-spin" />
+            <p className="text-xs text-slate-500 font-bold mt-3">군수 검증 표준 데이터베이스 로딩 중...</p>
+          </div>
+        ) : (
+          <div className="transition-all duration-300">
+            {activeTab === 'dashboard' && (
+              <DashboardView 
+                projectData={activeProjectData} 
+                onNavigate={(tab) => setActiveTab(tab)} 
+              />
+            )}
+            {activeTab === 'integrity' && (
+              <IntegrityChecker 
+                projectData={activeProjectData} 
+                onUpdateProjectData={handleUpdateProjectData} 
+              />
+            )}
+            {activeTab === 'impact' && (
+              <ImpactAnalyzer 
+                projectData={activeProjectData} 
+                onUpdateProjectData={handleUpdateProjectData} 
+              />
+            )}
+            {activeTab === 'ram' && (
+              <RamLccAnalyzer 
+                projectData={activeProjectData} 
+                onUpdateProjectData={handleUpdateProjectData} 
+              />
+            )}
+            {activeTab === 'manuals' && (
+              <ManualGenerator 
+                projectData={activeProjectData} 
+                onUpdateProjectData={handleUpdateProjectData} 
+              />
+            )}
+            {activeTab === 'chat' && (
+              <IpsChatAssistant />
+            )}
+          </div>
+        )}
+      </main>
+
+      {/* Footer system credit line (humble and literal) */}
+      <footer className="bg-slate-900 border-t border-slate-800 text-slate-500 py-4 text-center text-[10px]">
+        <div className="max-w-7xl mx-auto px-4">
+          IPS Intelligence Suite &copy; 2026. All Military Integrated Product Support data processing is verified under MIL-STD guidelines.
+        </div>
+      </footer>
+    </div>
+  );
+}

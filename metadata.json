@@ -1,0 +1,6 @@
+{
+  "name": "IPS Intelligence Suite",
+  "description": "통합체계지원(IPS) 지능형 자동화 툴세트 - BOM, PSA, FMEA, RAM/LCC, 기술교범 통합 검증 및 설계변경 영향분석 자동화 시스템",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
