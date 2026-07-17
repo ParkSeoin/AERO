@@ -182,19 +182,21 @@ export default function App() {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans" id="iis-applet-root">
       {/* Upper Navigation Header */}
-      <header className="bg-slate-900 border-b border-slate-800 text-white sticky top-0 z-50 shadow-md">
+      <header className="bg-brand-navy border-b border-brand-orange/30 text-white sticky top-0 z-50 shadow-lg" style={{ boxShadow: '0 4px 20px -2px rgba(10, 15, 29, 0.4)' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-blue-600 rounded-lg text-white shrink-0">
-              <Shield size={20} />
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 bg-brand-orange rounded-xl text-white shrink-0 shadow-[0_0_15px_rgba(243,115,33,0.4)]">
+              <Shield size={20} className="stroke-[2.5]" />
             </div>
             <div>
-              <span className="text-[10px] uppercase font-bold tracking-widest text-blue-400 block">Military IPS Standard</span>
-              <h1 className="text-base font-extrabold tracking-tight text-slate-100 mt-0.5">IPS Intelligence Suite (IIS)</h1>
+              <span className="text-[9px] uppercase font-extrabold tracking-widest text-brand-orange block">Military IPS Standard Suite</span>
+              <h1 className="text-base font-black tracking-tight text-slate-100 mt-0.5 font-display flex items-center gap-1.5">
+                IPS Intelligence Suite <span className="text-xs bg-slate-800 text-slate-300 font-normal px-1.5 py-0.5 rounded border border-slate-700">IIS</span>
+              </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             {/* Project Selector dropdown */}
             <div className="flex items-center gap-2" id="project-selector-wrapper">
               <FolderKanban size={15} className="text-slate-400" />
@@ -202,7 +204,7 @@ export default function App() {
                 value={selectedProjectId}
                 onChange={(e) => handleProjectChange(e.target.value)}
                 disabled={isLoading}
-                className="bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-100 rounded-lg p-2 border border-slate-700 focus:outline-none"
+                className="bg-brand-navy-light hover:bg-brand-navy-accent text-xs font-bold text-slate-100 rounded-lg p-2 border border-slate-700 focus:outline-none transition-all cursor-pointer focus:border-brand-orange"
               >
                 {projectsList.map((p) => (
                   <option key={p.project.id} value={p.project.id}>
@@ -216,7 +218,7 @@ export default function App() {
             <button 
               onClick={handleResetProjects}
               disabled={isResetting}
-              className="text-xs text-slate-400 hover:text-rose-400 transition-colors flex items-center gap-1 font-semibold p-2 border border-slate-800 hover:border-rose-950 rounded-lg"
+              className="text-xs text-slate-400 hover:text-rose-400 hover:bg-rose-950/20 transition-all flex items-center gap-1 font-semibold p-2 border border-slate-800 hover:border-rose-900 rounded-lg cursor-pointer"
               title="데이터 정합성 공장 초기화"
             >
               <RefreshCw size={12} className={isResetting ? 'animate-spin' : ''} />
@@ -227,8 +229,8 @@ export default function App() {
       </header>
 
       {/* Primary Tab navigation */}
-      <nav className="bg-white border-b border-slate-100 shadow-xs" id="primary-tab-navigation">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-8 overflow-x-auto">
+      <nav className="bg-brand-navy-light border-b border-brand-navy/60 shadow-xs" id="primary-tab-navigation">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-6 overflow-x-auto scrollbar-none">
           {[
             { id: 'dashboard', label: '종합 대시보드', icon: Shield },
             { id: 'integrity', label: '정합성 검증기', icon: CheckCircle, badge: activeProjectData?.errors.filter(e => e.status === 'PENDING').length },
@@ -243,16 +245,16 @@ export default function App() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`py-4 px-1 border-b-2 font-bold text-xs flex items-center gap-2 shrink-0 transition-colors cursor-pointer ${
+                className={`py-4 px-1.5 border-b-2 font-bold text-xs flex items-center gap-2 shrink-0 transition-all cursor-pointer relative ${
                   isActive 
-                    ? 'border-blue-600 text-blue-600' 
-                    : 'border-transparent text-slate-500 hover:text-slate-800'
+                    ? 'border-brand-orange text-brand-orange text-[13px] font-black' 
+                    : 'border-transparent text-slate-400 hover:text-slate-200 hover:border-slate-700'
                 }`}
               >
-                <Icon size={15} />
+                <Icon size={14} className={isActive ? 'text-brand-orange' : 'text-slate-400'} />
                 {tab.label}
                 {tab.badge && tab.badge > 0 ? (
-                  <span className="px-1.5 py-0.5 bg-rose-500 text-white rounded-full text-[9px] font-extrabold shrink-0 animate-pulse">
+                  <span className="px-1.5 py-0.5 bg-brand-orange text-white rounded-full text-[9px] font-extrabold shrink-0 animate-pulse">
                     {tab.badge}
                   </span>
                 ) : null}
@@ -265,11 +267,11 @@ export default function App() {
       {/* Main Container viewport */}
       <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8" id="primary-main-viewport">
         {isOfflineFallback && !isLoading && (
-          <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-3 shadow-xs" id="offline-fallback-warning-banner">
+          <div className="mb-6 p-4 bg-orange-50 border border-brand-orange/20 rounded-xl flex items-start gap-3 shadow-xs" id="offline-fallback-warning-banner">
             <span className="text-lg shrink-0 mt-0.5">⚠️</span>
             <div className="space-y-1">
-              <h4 className="font-bold text-amber-900 text-xs sm:text-sm">브라우저 보안 환경 제한 감지 (가상 로컬 모드로 정상 실행 중)</h4>
-              <p className="text-amber-800 text-xs leading-relaxed">
+              <h4 className="font-bold text-orange-950 text-xs sm:text-sm">브라우저 보안 환경 제한 감지 (가상 로컬 모드로 정상 실행 중)</h4>
+              <p className="text-orange-900 text-xs leading-relaxed">
                 현재 브라우저 보안 규정(3rd-Party 쿠키 차단 등)으로 인해 실시간 클라우드 DB 연결이 제한되었습니다. 
                 모든 군수 정합성 검증, 설계 변경 시뮬레이션, 기술 교범 검사는 <strong>가상 오프라인 DB 모드로 완벽하게 정상 작동</strong>하고 있습니다. 
                 만약 클라우드 서버와 데이터를 완벽히 동기화하고 AI(Gemini) 상담/보고서 기능을 정상 사용하려면, 
@@ -281,8 +283,8 @@ export default function App() {
 
         {isLoading || !activeProjectData ? (
           <div className="flex flex-col items-center justify-center py-40 text-center">
-            <Loader2 size={36} className="text-blue-600 animate-spin" />
-            <p className="text-xs text-slate-500 font-bold mt-3">군수 검증 표준 데이터베이스 로딩 중...</p>
+            <Loader2 size={36} className="text-brand-orange animate-spin" />
+            <p className="text-xs text-slate-500 font-extrabold mt-4 font-display">군수 검증 표준 데이터베이스 로딩 중...</p>
           </div>
         ) : (
           <div className="transition-all duration-300">
@@ -324,9 +326,10 @@ export default function App() {
       </main>
 
       {/* Footer system credit line (humble and literal) */}
-      <footer className="bg-slate-900 border-t border-slate-800 text-slate-500 py-4 text-center text-[10px]">
-        <div className="max-w-7xl mx-auto px-4">
-          IPS Intelligence Suite &copy; 2026. All Military Integrated Product Support data processing is verified under MIL-STD guidelines.
+      <footer className="bg-brand-navy border-t border-brand-navy-light/80 text-slate-500 py-5 text-center text-[10px]">
+        <div className="max-w-7xl mx-auto px-4 space-y-1">
+          <div>IPS Intelligence Suite &copy; 2026. All Military Integrated Product Support data processing is verified under MIL-STD guidelines.</div>
+          <div className="text-slate-600 font-medium">Verified for Hanwha Aerospace Precision Systems Support standards.</div>
         </div>
       </footer>
     </div>

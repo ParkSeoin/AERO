@@ -86,13 +86,13 @@ export default function ImpactAnalyzer({ projectData, onUpdateProjectData }: Imp
   return (
     <div className="space-y-6" id="impact-analyzer-view">
       {/* Design Change Overview Dashboard */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 text-white">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+      <div className="bg-brand-navy border border-brand-orange/30 rounded-2xl p-6 text-white relative overflow-hidden shadow-xl" style={{ background: 'linear-gradient(135deg, #0A0F1D 0%, #121A2E 100%)' }}>
+        <div className="flex items-center justify-between pb-3.5 border-b border-slate-800">
           <div className="flex items-center gap-2">
-            <GitCompare className="text-blue-400" size={20} />
-            <h3 className="font-bold text-sm">BOM 버전 변경이력 & 군수 영향성 연동</h3>
+            <GitCompare className="text-brand-orange" size={20} />
+            <h3 className="font-bold text-sm font-display">BOM 버전 변경이력 & 군수 영향성 연동</h3>
           </div>
-          <span className="text-xs bg-slate-800 text-slate-300 px-2.5 py-1 rounded-md font-semibold">
+          <span className="text-[10px] sm:text-xs bg-slate-800 text-slate-300 px-2.5 py-1 rounded-md font-bold font-mono">
             BOM 비교 소스: v1.1 vs v1.2 (최신 반영본)
           </span>
         </div>
@@ -105,14 +105,14 @@ export default function ImpactAnalyzer({ projectData, onUpdateProjectData }: Imp
               onClick={() => setSelectedChange(chg)}
               className={`p-4 rounded-xl cursor-pointer transition-all border ${
                 selectedChange?.id === chg.id 
-                  ? 'border-blue-500 bg-blue-950/40' 
-                  : 'border-slate-800 hover:border-slate-700 bg-slate-900/50'
+                  ? 'border-brand-orange bg-brand-orange/10 shadow-lg' 
+                  : 'border-slate-800 hover:border-slate-700 bg-brand-navy-light/40'
               }`}
             >
               <div className="flex items-center justify-between">
                 <span className={`px-2 py-0.5 rounded text-[10px] font-extrabold ${
                   chg.changeType === 'ADD' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' :
-                  chg.changeType === 'MODIFY' ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' :
+                  chg.changeType === 'MODIFY' ? 'bg-brand-orange/20 text-brand-orange border border-brand-orange/30' :
                   'bg-rose-500/20 text-rose-400 border border-rose-500/30'
                 }`}>
                   {chg.changeType === 'ADD' ? '신규 추가' : chg.changeType === 'MODIFY' ? '품목 개정' : '품목 삭제'}
@@ -155,7 +155,7 @@ export default function ImpactAnalyzer({ projectData, onUpdateProjectData }: Imp
                 </div>
                 <div>
                   <span className="text-slate-400 font-medium block">변경 확정 사양 (After)</span>
-                  <span className="font-semibold text-blue-600 block mt-0.5">{selectedChange.afterValue}</span>
+                  <span className="font-bold text-brand-orange block mt-0.5">{selectedChange.afterValue}</span>
                 </div>
               </div>
               <div className="pt-2 border-t border-slate-200">
@@ -169,7 +169,7 @@ export default function ImpactAnalyzer({ projectData, onUpdateProjectData }: Imp
               <h4 className="font-bold text-slate-800 text-xs uppercase tracking-wider mb-3">연관된 후속 IPS 산출물 영향도 분석 (Impact Matrix)</h4>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
                 <div className={`p-3 rounded-lg border flex flex-col items-center justify-center gap-1.5 ${
-                  selectedChange.affectedDocuments.psa ? 'border-amber-200 bg-amber-50/20 text-amber-800' : 'border-slate-100 bg-slate-50 text-slate-400'
+                  selectedChange.affectedDocuments.psa ? 'border-brand-orange/30 bg-orange-50/10 text-brand-orange font-bold shadow-xs' : 'border-slate-100 bg-slate-50 text-slate-400'
                 }`}>
                   <span className="text-xs font-bold block">PSA 분석</span>
                   <span className="text-[10px] font-semibold">{selectedChange.affectedDocuments.psa ? '⚠️ 수정필요' : '정상 (영향없음)'}</span>
@@ -181,19 +181,19 @@ export default function ImpactAnalyzer({ projectData, onUpdateProjectData }: Imp
                   <span className="text-[10px] font-semibold">{selectedChange.affectedDocuments.fmea ? '⚠️ 개정필요' : '정상 (영향없음)'}</span>
                 </div>
                 <div className={`p-3 rounded-lg border flex flex-col items-center justify-center gap-1.5 ${
-                  selectedChange.affectedDocuments.spares ? 'border-blue-200 bg-blue-50/20 text-blue-800' : 'border-slate-100 bg-slate-50 text-slate-400'
+                  selectedChange.affectedDocuments.spares ? 'border-brand-orange/30 bg-orange-50/10 text-brand-orange font-bold shadow-xs' : 'border-slate-100 bg-slate-50 text-slate-400'
                 }`}>
                   <span className="text-xs font-bold block">예비품 산정</span>
                   <span className="text-[10px] font-semibold">{selectedChange.affectedDocuments.spares ? '⚠️ 계산필요' : '정상 (영향없음)'}</span>
                 </div>
                 <div className={`p-3 rounded-lg border flex flex-col items-center justify-center gap-1.5 ${
-                  selectedChange.affectedDocuments.manuals ? 'border-violet-200 bg-violet-50/20 text-violet-800' : 'border-slate-100 bg-slate-50 text-slate-400'
+                  selectedChange.affectedDocuments.manuals ? 'border-brand-orange/40 bg-orange-50/20 text-brand-orange font-black shadow-xs' : 'border-slate-100 bg-slate-50 text-slate-400'
                 }`}>
                   <span className="text-xs font-bold block">정비 교범</span>
                   <span className="text-[10px] font-semibold">{selectedChange.affectedDocuments.manuals ? '⚠️ 교정필요' : '정상 (영향없음)'}</span>
                 </div>
                 <div className={`p-3 rounded-lg border flex flex-col items-center justify-center gap-1.5 ${
-                  selectedChange.affectedDocuments.training ? 'border-purple-200 bg-purple-50/20 text-purple-800' : 'border-slate-100 bg-slate-50 text-slate-400'
+                  selectedChange.affectedDocuments.training ? 'border-amber-200 bg-amber-50/20 text-amber-800' : 'border-slate-100 bg-slate-50 text-slate-400'
                 }`}>
                   <span className="text-xs font-bold block">교육 자료</span>
                   <span className="text-[10px] font-semibold">{selectedChange.affectedDocuments.training ? '⚠️ 개정필요' : '정상 (영향없음)'}</span>
@@ -203,15 +203,15 @@ export default function ImpactAnalyzer({ projectData, onUpdateProjectData }: Imp
           </div>
 
           {/* Section 2: Action tracker & add manual action log */}
-          <div className="bg-white border border-slate-100 rounded-xl p-5 shadow-xs space-y-4">
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h3 className="font-bold text-slate-800 text-sm flex items-center gap-1.5">
-                <CheckSquare className="text-blue-500" size={16} />
+              <h3 className="font-bold text-slate-800 text-xs sm:text-sm flex items-center gap-1.5">
+                <CheckSquare className="text-brand-orange" size={16} />
                 후속 조치 태스크 연계
               </h3>
               <button 
                 onClick={() => setShowAddForm(!showAddForm)}
-                className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 shrink-0"
+                className="text-xs font-bold text-brand-orange hover:text-brand-orange-hover flex items-center gap-1 shrink-0 cursor-pointer"
               >
                 <Plus size={14} />
                 과제 추가
@@ -292,7 +292,7 @@ export default function ImpactAnalyzer({ projectData, onUpdateProjectData }: Imp
                   </button>
                   <button 
                     type="submit" 
-                    className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-1 px-3 rounded-lg text-[11px]"
+                    className="bg-brand-orange hover:bg-brand-orange-hover text-white font-extrabold py-1 px-3.5 rounded-lg text-[11px] transition-colors cursor-pointer"
                   >
                     과제 등록
                   </button>
@@ -316,7 +316,7 @@ export default function ImpactAnalyzer({ projectData, onUpdateProjectData }: Imp
                       </span>
                       <span className={`px-2 py-0.5 rounded text-[9px] font-bold ${
                         act.status === 'DONE' ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' :
-                        act.status === 'IN_PROGRESS' ? 'bg-blue-50 text-blue-600 border border-blue-200' :
+                        act.status === 'IN_PROGRESS' ? 'bg-orange-50 text-brand-orange border border-brand-orange/20' :
                         'bg-amber-50 text-amber-600 border border-amber-200'
                       }`}>
                         {act.status === 'DONE' ? '조치 완료' : act.status === 'IN_PROGRESS' ? '조치 진행중' : '대기 상태'}

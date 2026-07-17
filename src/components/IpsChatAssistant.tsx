@@ -99,17 +99,17 @@ export default function IpsChatAssistant() {
   ];
 
   return (
-    <div className="bg-white border border-slate-100 rounded-xl p-5 shadow-xs flex flex-col h-[550px] justify-between" id="ips-intelligent-chat-view">
+    <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-col h-[550px] justify-between" id="ips-intelligent-chat-view">
       <div className="pb-3 border-b border-slate-100 flex items-center justify-between">
         <div>
-          <h3 className="font-bold text-slate-800 text-sm flex items-center gap-1.5">
-            <Bot className="text-violet-600" size={18} />
+          <h3 className="font-bold text-slate-800 text-xs sm:text-sm flex items-center gap-1.5">
+            <Bot className="text-brand-orange animate-pulse" size={18} />
             IPS 군수공학 지능형 AI 컨설턴트
           </h3>
           <p className="text-slate-400 text-xs">MIL-STD, GEIA-STD, S1000D 및 신뢰성 공학 관련 실시간 질의답변</p>
         </div>
-        <span className="text-[10px] bg-emerald-50 text-emerald-600 font-extrabold px-2.5 py-1 rounded-md border border-emerald-100">
-          ● Advisor Online
+        <span className="text-[10px] bg-orange-50 text-brand-orange font-extrabold px-2.5 py-1 rounded-md border border-brand-orange/20">
+          ● AI Consultant Online
         </span>
       </div>
 
@@ -123,15 +123,15 @@ export default function IpsChatAssistant() {
             }`}
           >
             <div className={`p-2.5 rounded-full h-8 w-8 flex items-center justify-center shrink-0 ${
-              msg.role === 'user' ? 'bg-blue-600 text-white' : 'bg-violet-100 text-violet-700'
+              msg.role === 'user' ? 'bg-brand-navy text-white' : 'bg-orange-100 text-brand-orange font-bold'
             }`}>
               {msg.role === 'user' ? <User size={14} /> : <Bot size={14} />}
             </div>
 
             <div className={`rounded-2xl p-4 text-xs leading-relaxed whitespace-pre-line border shadow-xs ${
               msg.role === 'user' 
-                ? 'bg-blue-600 border-blue-500 text-white rounded-tr-none' 
-                : 'bg-slate-50 border-slate-100 text-slate-700 rounded-tl-none'
+                ? 'bg-brand-navy border-brand-navy/80 text-white rounded-tr-none' 
+                : 'bg-slate-50 border-slate-100 text-slate-700 rounded-tl-none font-medium'
             }`}>
               {msg.text}
             </div>
@@ -139,11 +139,11 @@ export default function IpsChatAssistant() {
         ))}
         {isLoading && (
           <div className="flex gap-3 max-w-[80%]">
-            <div className="p-2.5 rounded-full h-8 w-8 flex items-center justify-center bg-violet-100 text-violet-700 shrink-0">
+            <div className="p-2.5 rounded-full h-8 w-8 flex items-center justify-center bg-orange-100 text-brand-orange shrink-0">
               <Loader2 size={14} className="animate-spin" />
             </div>
-            <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 text-xs text-slate-500 flex items-center gap-1.5 font-semibold">
-              <Sparkles className="text-violet-500 animate-pulse" size={14} />
+            <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 text-xs text-slate-500 flex items-center gap-1.5 font-bold">
+              <Sparkles className="text-brand-orange animate-pulse" size={14} />
               군수 LSA 기준 및 MIL 표준 규칙을 정밀 검색 중...
             </div>
           </div>
@@ -153,7 +153,7 @@ export default function IpsChatAssistant() {
 
       {/* Quick recommended chips */}
       <div className="pb-3 text-xs border-t border-slate-50 pt-3">
-        <div className="text-slate-400 font-bold mb-2 flex items-center gap-1">
+        <div className="text-slate-400 font-extrabold mb-2 flex items-center gap-1 uppercase tracking-wider text-[10px]">
           <HelpCircle size={13} className="text-slate-400" />
           자주 묻는 군수 지식 질의
         </div>
@@ -162,7 +162,7 @@ export default function IpsChatAssistant() {
             <button 
               key={idx}
               onClick={() => handleSendMessage(query.prompt)}
-              className="text-[10px] font-bold text-slate-600 border border-slate-200 hover:border-slate-300 bg-slate-50/50 hover:bg-slate-100 p-2 rounded-lg transition-colors cursor-pointer text-left"
+              className="text-[10px] font-extrabold text-slate-600 border border-slate-200 hover:border-slate-300 bg-slate-50/50 hover:bg-slate-100 p-2 rounded-lg transition-colors cursor-pointer text-left"
             >
               {query.label}
             </button>
@@ -177,12 +177,12 @@ export default function IpsChatAssistant() {
           value={inputPrompt}
           onChange={(e) => setInputPrompt(e.target.value)}
           onKeyDown={handleKeyDown}
-          className="flex-1 bg-slate-50 hover:bg-slate-100/50 focus:bg-white border border-slate-200 focus:border-violet-300 p-2.5 rounded-xl text-xs h-12 resize-none focus:outline-none transition-colors"
+          className="flex-1 bg-slate-50 hover:bg-slate-100/50 focus:bg-white border border-slate-200 focus:border-brand-orange p-2.5 rounded-xl text-xs h-12 resize-none focus:outline-none transition-colors font-medium"
         />
         <button 
           onClick={() => handleSendMessage()}
           disabled={isLoading || !inputPrompt.trim()}
-          className="p-3 bg-violet-600 hover:bg-violet-700 disabled:bg-slate-100 text-white disabled:text-slate-400 rounded-xl transition-all h-12 w-12 flex items-center justify-center shrink-0"
+          className="p-3 bg-brand-orange hover:bg-brand-orange-hover disabled:bg-slate-100 text-white disabled:text-slate-400 rounded-xl transition-all h-12 w-12 flex items-center justify-center shrink-0 cursor-pointer"
         >
           <Send size={15} />
         </button>

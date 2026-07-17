@@ -187,18 +187,18 @@ export default function RamLccAnalyzer({ projectData, onUpdateProjectData }: Ram
       {/* Upper Grid: Sliders & Availability gauge */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Sliders Card */}
-        <div className="bg-white border border-slate-100 rounded-xl p-5 shadow-xs space-y-4">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
           <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-            <Sliders size={18} className="text-blue-500" />
-            <h3 className="font-bold text-slate-800 text-sm">RAM 파라미터 미세 조율 (Real-time RAM)</h3>
+            <Sliders size={18} className="text-brand-orange" />
+            <h3 className="font-bold text-slate-800 text-xs sm:text-sm">RAM 파라미터 미세 조율 (Real-time RAM)</h3>
           </div>
 
           <div className="space-y-4 text-xs">
             {/* MTBF Slider */}
             <div>
-              <div className="flex justify-between font-semibold text-slate-600 mb-1">
+              <div className="flex justify-between font-bold text-slate-600 mb-1">
                 <span>평균 고장 간격 (MTBF)</span>
-                <span className="text-blue-600 font-bold">{mtbf.toLocaleString()} 시간</span>
+                <span className="text-brand-orange font-extrabold">{mtbf.toLocaleString()} 시간</span>
               </div>
               <input 
                 type="range" 
@@ -207,16 +207,16 @@ export default function RamLccAnalyzer({ projectData, onUpdateProjectData }: Ram
                 step="50"
                 value={mtbf} 
                 onChange={(e) => setMtbf(Number(e.target.value))}
-                className="w-full accent-blue-600"
+                className="w-full accent-brand-orange cursor-pointer"
               />
-              <span className="text-[10px] text-slate-400">derived failure rate: {failureRatePerMillion} / 10⁶ Hr</span>
+              <span className="text-[10px] text-slate-400 font-mono">derived failure rate: {failureRatePerMillion} / 10⁶ Hr</span>
             </div>
 
             {/* MTTR Slider */}
             <div>
-              <div className="flex justify-between font-semibold text-slate-600 mb-1">
+              <div className="flex justify-between font-bold text-slate-600 mb-1">
                 <span>평균 수리 시간 (MTTR)</span>
-                <span className="text-blue-600 font-bold">{mttr} 시간</span>
+                <span className="text-brand-orange font-extrabold">{mttr} 시간</span>
               </div>
               <input 
                 type="range" 
@@ -225,15 +225,15 @@ export default function RamLccAnalyzer({ projectData, onUpdateProjectData }: Ram
                 step="0.5"
                 value={mttr} 
                 onChange={(e) => setMttr(Number(e.target.value))}
-                className="w-full accent-blue-600"
+                className="w-full accent-brand-orange cursor-pointer"
               />
             </div>
 
             {/* MLDT Slider */}
             <div>
-              <div className="flex justify-between font-semibold text-slate-600 mb-1">
+              <div className="flex justify-between font-bold text-slate-600 mb-1">
                 <span>보급/물류 지연시간 (MLDT)</span>
-                <span className="text-blue-600 font-bold">{mldt} 시간 ({(mldt/24).toFixed(1)} 일)</span>
+                <span className="text-brand-orange font-extrabold">{mldt} 시간 ({(mldt/24).toFixed(1)} 일)</span>
               </div>
               <input 
                 type="range" 
@@ -242,28 +242,28 @@ export default function RamLccAnalyzer({ projectData, onUpdateProjectData }: Ram
                 step="4"
                 value={mldt} 
                 onChange={(e) => setMldt(Number(e.target.value))}
-                className="w-full accent-blue-600"
+                className="w-full accent-brand-orange cursor-pointer"
               />
             </div>
           </div>
         </div>
 
         {/* Real-time Calculation Display */}
-        <div className="bg-slate-900 border border-slate-800 text-white rounded-xl p-5 flex flex-col justify-between shadow-md">
+        <div className="bg-brand-navy border border-brand-orange/30 text-white rounded-2xl p-5 flex flex-col justify-between shadow-xl" style={{ background: 'linear-gradient(135deg, #0A0F1D 0%, #121A2E 100%)' }}>
           <div className="flex items-center gap-2 pb-2 border-b border-slate-800">
-            <Calculator size={18} className="text-blue-400" />
-            <h3 className="font-bold text-sm">체계 전술 가용도 계산기 (Operational Availability)</h3>
+            <Calculator size={18} className="text-brand-orange" />
+            <h3 className="font-bold text-xs sm:text-sm font-display">체계 전술 가용도 계산기 (Operational Availability)</h3>
           </div>
           <div className="py-6 text-center">
-            <span className="text-[11px] text-slate-400 uppercase tracking-widest font-bold block">운용가용도 (Ao)</span>
-            <span className="text-5xl font-extrabold text-blue-400 tracking-tight mt-1.5 block">
+            <span className="text-[11px] text-slate-400 uppercase tracking-widest font-extrabold block">운용가용도 (Ao)</span>
+            <span className="text-5xl font-black text-brand-orange tracking-tight mt-1.5 block font-display animate-pulse-glow">
               {availability}%
             </span>
-            <p className="text-xs text-slate-400 mt-2 max-w-xs mx-auto">
+            <p className="text-[11px] text-slate-300 mt-2 max-w-xs mx-auto leading-relaxed">
               {availability >= 98 ? '🟢 군 요구조건(ROC) 최고 수준 충족' : availability >= 95 ? '🟡 정비 개념 보완 권장' : '🔴 군 전투준비태세 요구수준 하회 (조치필수)'}
             </p>
           </div>
-          <div className="bg-slate-800/60 p-2.5 rounded-lg text-[10px] text-slate-400 font-mono text-center">
+          <div className="bg-slate-800/40 p-2.5 rounded-xl text-[10px] text-slate-400 font-mono text-center border border-slate-800">
             Formula: Ao = MTBF / (MTBF + MTTR + MLDT)
           </div>
         </div>
@@ -326,31 +326,31 @@ export default function RamLccAnalyzer({ projectData, onUpdateProjectData }: Ram
       {/* Mid Section: Recharts Plot Graphs */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Line graph: Sensitivity Curve of Availability vs MTBF */}
-        <div className="bg-white border border-slate-100 rounded-xl p-5 shadow-xs">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
             <h4 className="font-bold text-slate-800 text-xs uppercase tracking-wider flex items-center gap-1.5">
-              <Activity size={14} className="text-blue-500" />
+              <Activity size={14} className="text-brand-orange" />
               민감도 분석: 고장주기(MTBF) 변화에 따른 운용가용도 응답 곡선
             </h4>
           </div>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={sensitivityData} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="MTBF" tick={{ fontSize: 9 }} label={{ value: 'MTBF (Hours)', position: 'insideBottom', offset: -5 }} />
-                <YAxis domain={[80, 100]} tick={{ fontSize: 9 }} label={{ value: 'Availability (%)', angle: -90, position: 'insideLeft', offset: 10 }} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                <XAxis dataKey="MTBF" tick={{ fontSize: 9, fontWeight: 'bold' }} label={{ value: 'MTBF (Hours)', position: 'insideBottom', offset: -5, fontSize: 9, fontWeight: 'bold' }} />
+                <YAxis domain={[80, 100]} tick={{ fontSize: 9, fontWeight: 'bold' }} label={{ value: 'Availability (%)', angle: -90, position: 'insideLeft', offset: 10, fontSize: 9, fontWeight: 'bold' }} />
                 <Tooltip />
-                <Line type="monotone" dataKey="가동률(Availability)" stroke="#2563eb" strokeWidth={2} dot={false} />
+                <Line type="monotone" dataKey="가동률(Availability)" stroke="#F37321" strokeWidth={3} dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         {/* Bar graph: LCC simulation policies costs */}
-        <div className="bg-white border border-slate-100 rounded-xl p-5 shadow-xs">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
             <h4 className="font-bold text-slate-800 text-xs uppercase tracking-wider flex items-center gap-1.5">
-              <DollarSign size={14} className="text-emerald-500" />
+              <DollarSign size={14} className="text-brand-orange" />
               LCC 시뮬레이션: 정비 개념(야전 vs 교체 vs 회송) 정책별 수명주기비용 분석
             </h4>
           </div>
@@ -361,7 +361,7 @@ export default function RamLccAnalyzer({ projectData, onUpdateProjectData }: Ram
                 type="number" 
                 value={partUnitCost}
                 onChange={(e) => setPartUnitCost(Math.max(1000, Number(e.target.value)))}
-                className="w-full text-center font-bold text-slate-700 text-xs border border-slate-200 rounded p-1 mt-1"
+                className="w-full text-center font-bold text-slate-700 text-xs border border-slate-200 rounded p-1 mt-1 font-mono"
                 step="50000"
               />
             </div>
@@ -371,25 +371,25 @@ export default function RamLccAnalyzer({ projectData, onUpdateProjectData }: Ram
                 type="number" 
                 value={repairLaborCost}
                 onChange={(e) => setRepairLaborCost(Math.max(1000, Number(e.target.value)))}
-                className="w-full text-center font-bold text-slate-700 text-xs border border-slate-200 rounded p-1 mt-1"
+                className="w-full text-center font-bold text-slate-700 text-xs border border-slate-200 rounded p-1 mt-1 font-mono"
                 step="10000"
               />
             </div>
-            <div className="bg-slate-50 flex items-center justify-center rounded-lg text-[10px] font-semibold text-slate-500">
+            <div className="bg-slate-50 flex items-center justify-center rounded-lg text-[10px] font-bold text-slate-500 border border-slate-100">
               수명 주기 내 예상 고장수: 15회 기준
             </div>
           </div>
           <div className="h-44">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={lccSimulations} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="policy" tick={{ fontSize: 9 }} />
-                <YAxis tick={{ fontSize: 9 }} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                <XAxis dataKey="policy" tick={{ fontSize: 9, fontWeight: 'bold' }} />
+                <YAxis tick={{ fontSize: 9, fontWeight: 'bold' }} />
                 <Tooltip formatter={(value) => `${(Number(value) / 10000).toLocaleString()} 만원`} />
-                <Legend wrapperStyle={{ fontSize: 9 }} />
-                <Bar dataKey="자재비" stackId="a" fill="#3b82f6" />
-                <Bar dataKey="정비인건비" stackId="a" fill="#10b981" />
-                <Bar dataKey="물류비용" stackId="a" fill="#f59e0b" />
+                <Legend wrapperStyle={{ fontSize: 9, fontWeight: 'bold' }} />
+                <Bar dataKey="자재비" stackId="a" fill="#0A0F1D" />
+                <Bar dataKey="정비인건비" stackId="a" fill="#F37321" />
+                <Bar dataKey="물류비용" stackId="a" fill="#475569" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -452,33 +452,33 @@ export default function RamLccAnalyzer({ projectData, onUpdateProjectData }: Ram
             </div>
 
             {/* Smart Gemini generator section */}
-            <div className="border border-violet-100 rounded-xl p-4 flex flex-col justify-between bg-violet-50/10">
+            <div className="border border-orange-100 rounded-2xl p-4 flex flex-col justify-between bg-orange-50/10 shadow-xs">
               <div>
-                <h4 className="font-bold text-violet-800 text-xs flex items-center gap-1">
-                  <Sparkles size={14} />
+                <h4 className="font-bold text-brand-orange text-xs flex items-center gap-1.5">
+                  <Sparkles size={14} className="animate-pulse text-brand-orange" />
                   지능형 고장모드(FMEA) 추천
                 </h4>
-                <p className="text-[11px] text-slate-400 mt-1">
+                <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">
                   Gemini 3.5 Flash를 활용해 <strong>{selectedPartFmea.partName}</strong>에 관련된 가상 군사 규격 고장 시나리오와 경감 대책을 도출하십시오.
                 </p>
               </div>
 
               {aiFmeaLoading ? (
                 <div className="flex flex-col items-center justify-center py-6 text-center">
-                  <Loader2 className="text-violet-600 animate-spin" size={20} />
-                  <span className="text-[10px] text-slate-500 font-semibold mt-1">고장 시나리오 추론 중...</span>
+                  <Loader2 className="text-brand-orange animate-spin" size={20} />
+                  <span className="text-[10px] text-slate-500 font-extrabold mt-2.5">고장 시나리오 추론 중...</span>
                 </div>
               ) : aiFmeaSuggestions ? (
                 <div className="space-y-2 mt-3 max-h-[220px] overflow-y-auto">
                   {aiFmeaSuggestions.map((sug, idx) => (
-                    <div key={idx} className="p-2 border border-violet-100 bg-white rounded-lg text-[11px] space-y-1">
+                    <div key={idx} className="p-2 border border-orange-100 bg-white rounded-lg text-[11px] space-y-1 shadow-xs">
                       <p className="font-bold text-slate-800">모드: {sug.failureMode}</p>
-                      <p className="text-slate-500 line-clamp-1">원인: {sug.failureCause}</p>
-                      <div className="flex justify-between items-center text-[10px] text-slate-400 border-t border-slate-50 pt-1 mt-1">
+                      <p className="text-slate-500 line-clamp-1 font-medium">원인: {sug.failureCause}</p>
+                      <div className="flex justify-between items-center text-[10px] text-slate-400 border-t border-slate-50 pt-1 mt-1 font-mono">
                         <span>RPN: {sug.rpn} (S:{sug.severity} O:{sug.occurrence} D:{sug.detection})</span>
                         <button 
                           onClick={() => handleApplyAiFmea(sug)}
-                          className="text-violet-600 hover:text-violet-700 font-bold flex items-center gap-0.5"
+                          className="text-brand-orange hover:text-brand-orange-hover font-extrabold flex items-center gap-0.5 cursor-pointer"
                         >
                           <BookOpen size={10} />
                           산출물 반영
@@ -490,7 +490,7 @@ export default function RamLccAnalyzer({ projectData, onUpdateProjectData }: Ram
               ) : (
                 <button 
                   onClick={handleGenerateAiFmea}
-                  className="w-full mt-4 flex items-center justify-center gap-1.5 bg-violet-600 hover:bg-violet-700 text-white font-bold py-2 px-3 rounded-lg text-xs transition-colors"
+                  className="w-full mt-4 flex items-center justify-center gap-1.5 bg-brand-orange hover:bg-brand-orange-hover text-white font-extrabold py-2 px-3 rounded-xl text-xs transition-colors shadow-[0_4px_10px_rgba(243,115,33,0.15)] cursor-pointer"
                 >
                   <Sparkles size={13} />
                   AI 고장 모드 시나리오 도출

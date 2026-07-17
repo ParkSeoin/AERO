@@ -172,10 +172,10 @@ export default function IntegrityChecker({ projectData, onUpdateProjectData }: I
             onDragLeave={handleDrag}
             onDrop={handleDrop}
             className={`border-2 border-dashed rounded-xl p-8 text-center transition-colors flex flex-col items-center justify-center h-44 bg-white ${
-              dragActive ? 'border-blue-500 bg-blue-50/50' : 'border-slate-200 hover:border-slate-300'
+              dragActive ? 'border-brand-orange bg-orange-50/30' : 'border-slate-200 hover:border-slate-300'
             }`}
           >
-            <div className="p-2.5 bg-blue-50 text-blue-600 rounded-full mb-2">
+            <div className="p-2.5 bg-orange-50 text-brand-orange rounded-full mb-2">
               <Upload size={22} />
             </div>
             <h3 className="font-bold text-slate-800 text-xs">BOM, FMEA, PSA 협력업체 Excel/CSV 업로드</h3>
@@ -189,7 +189,7 @@ export default function IntegrityChecker({ projectData, onUpdateProjectData }: I
             />
             <label 
               htmlFor="ips-file-upload-input" 
-              className="mt-2.5 text-xs font-semibold text-blue-600 hover:text-blue-700 cursor-pointer border border-blue-200 hover:bg-blue-50/50 px-3.5 py-1.5 rounded-lg inline-block"
+              className="mt-2.5 text-xs font-semibold text-brand-orange hover:text-brand-orange-hover cursor-pointer border border-brand-orange/30 hover:bg-orange-50 px-3.5 py-1.5 rounded-lg inline-block transition-colors"
             >
               파일 탐색
             </label>
@@ -234,10 +234,10 @@ export default function IntegrityChecker({ projectData, onUpdateProjectData }: I
         </div>
 
         {/* Info panel */}
-        <div className="bg-slate-50 border border-slate-100 rounded-xl p-5 flex flex-col justify-between">
+        <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
           <div>
             <h4 className="font-bold text-slate-800 text-xs uppercase tracking-wider mb-2 flex items-center gap-1.5 text-slate-600">
-              <Info size={14} className="text-blue-500" />
+              <Info size={14} className="text-brand-orange" />
               실시간 데이터 Cross Validation 기준
             </h4>
             <ul className="space-y-1.5 text-xs text-slate-500 list-disc list-inside">
@@ -354,8 +354,8 @@ export default function IntegrityChecker({ projectData, onUpdateProjectData }: I
                 }}
                 className={`p-4 border rounded-xl cursor-pointer transition-all ${
                   activeError?.id === err.id 
-                    ? 'border-blue-500 bg-blue-50/20 ring-1 ring-blue-500/20' 
-                    : 'border-slate-100 hover:border-slate-200'
+                    ? 'border-brand-orange bg-orange-50/10 ring-1 ring-brand-orange/20 shadow-xs' 
+                    : 'border-slate-100 hover:border-slate-200 bg-white'
                 } ${err.status === 'RESOLVED' ? 'opacity-60 bg-slate-50/50' : ''}`}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -404,18 +404,18 @@ export default function IntegrityChecker({ projectData, onUpdateProjectData }: I
         </div>
 
         {/* Side Drawer: Detailed analysis powered by AI */}
-        <div className="bg-white border border-slate-100 rounded-xl p-5 shadow-xs flex flex-col justify-between">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-col justify-between">
           {activeError ? (
             <div className="h-full flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-                  <h3 className="font-bold text-slate-800 text-sm flex items-center gap-1.5">
-                    <Sparkles className="text-violet-500 shrink-0" size={16} />
+                  <h3 className="font-bold text-slate-800 text-xs sm:text-sm flex items-center gap-1.5">
+                    <Sparkles className="text-brand-orange shrink-0 animate-pulse" size={16} />
                     지능형 오류 원인 및 파급력 진단
                   </h3>
                 </div>
 
-                <div className="bg-slate-50 rounded-xl p-4 text-xs space-y-2 border border-slate-100">
+                <div className="bg-slate-50 rounded-xl p-4 text-xs space-y-2 border border-slate-200">
                   <div>
                     <span className="text-slate-400 font-medium block">대상 품목</span>
                     <strong className="font-bold text-slate-800">{activeError.targetName} ({activeError.targetItem})</strong>
@@ -434,10 +434,10 @@ export default function IntegrityChecker({ projectData, onUpdateProjectData }: I
                 <div className="mt-4">
                   {!aiAnalysisResult && !isLoadingAi ? (
                     <div className="text-center py-8">
-                      <p className="text-xs text-slate-400">Gemini 3.5 Flash를 활용해 본 불일치 오류가 무기체계 신뢰도(RAM) 및 수명주기비용(LCC)에 미칠 영향과 기술적 해결방안을 즉시 수립하십시오.</p>
+                      <p className="text-xs text-slate-400 leading-relaxed">Gemini 3.5 Flash를 활용해 본 불일치 오류가 무기체계 신뢰도(RAM) 및 수명주기비용(LCC)에 미칠 영향과 기술적 해결방안을 즉시 수립하십시오.</p>
                       <button 
                         onClick={() => handleRunAiAnalysis(activeError)}
-                        className="mt-4 inline-flex items-center gap-1.5 bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs py-2 px-4 rounded-lg transition-colors"
+                        className="mt-4 inline-flex items-center gap-1.5 bg-brand-orange hover:bg-brand-orange-hover text-white font-extrabold text-xs py-2 px-4 rounded-lg transition-all shadow-[0_4px_10px_rgba(243,115,33,0.2)] cursor-pointer"
                       >
                         <Sparkles size={13} />
                         지능형 정밀 분석 수행 (AI)
@@ -445,21 +445,21 @@ export default function IntegrityChecker({ projectData, onUpdateProjectData }: I
                     </div>
                   ) : isLoadingAi ? (
                     <div className="flex flex-col items-center justify-center py-12 text-center">
-                      <Loader2 size={24} className="text-violet-600 animate-spin" />
-                      <p className="text-xs text-slate-500 font-semibold mt-2">방산 표준 규격 및 LSA 지표 연계 분석 중...</p>
+                      <Loader2 size={24} className="text-brand-orange animate-spin" />
+                      <p className="text-xs text-slate-500 font-extrabold mt-3">방산 표준 규격 및 LSA 지표 연계 분석 중...</p>
                     </div>
                   ) : (
-                    <div className="border border-violet-100 bg-violet-50/20 rounded-xl p-4 text-xs text-slate-700 space-y-3 max-h-[300px] overflow-y-auto">
-                      <div className="flex items-center gap-1.5 font-bold text-violet-800 pb-2 border-b border-violet-100">
+                    <div className="border border-orange-100 bg-orange-50/10 rounded-xl p-4 text-xs text-slate-700 space-y-3 max-h-[300px] overflow-y-auto">
+                      <div className="flex items-center gap-1.5 font-bold text-brand-orange pb-2 border-b border-orange-100">
                         <Sparkles size={14} />
                         Gemini 엔지니어링 검토서
                       </div>
-                      <div className="whitespace-pre-line leading-relaxed text-slate-600">
+                      <div className="whitespace-pre-line leading-relaxed text-slate-600 font-medium">
                         {aiAnalysisResult}
                       </div>
                       <button 
                         onClick={() => handleRunAiAnalysis(activeError)}
-                        className="text-[10px] font-bold text-slate-400 hover:text-slate-600 flex items-center gap-1 mt-2"
+                        className="text-[10px] font-bold text-slate-400 hover:text-brand-orange flex items-center gap-1 mt-2 cursor-pointer"
                       >
                         <RefreshCw size={10} />
                         분석 재실행
@@ -472,10 +472,10 @@ export default function IntegrityChecker({ projectData, onUpdateProjectData }: I
               <div className="pt-4 border-t border-slate-100 mt-4">
                 <button 
                   onClick={() => handleToggleResolveError(activeError.id)}
-                  className={`w-full py-2 rounded-lg font-bold text-xs transition-colors ${
+                  className={`w-full py-2.5 rounded-xl font-bold text-xs transition-colors cursor-pointer ${
                     activeError.status === 'RESOLVED'
                       ? 'bg-slate-100 hover:bg-slate-200 text-slate-600'
-                      : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                      : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs'
                   }`}
                 >
                   {activeError.status === 'RESOLVED' ? '조치 미결 처리로 변경' : '본 정합성 오류 완료 조치 승인'}
@@ -486,7 +486,7 @@ export default function IntegrityChecker({ projectData, onUpdateProjectData }: I
             <div className="flex flex-col items-center justify-center py-20 text-center h-full">
               <FileSpreadsheet size={40} className="text-slate-300 mb-3" />
               <h4 className="font-bold text-slate-700 text-xs">오류 상세 분석 대기</h4>
-              <p className="text-slate-400 text-xs mt-1 max-w-[200px]">왼쪽 목록에서 세부 분석할 정합성 불일치 항목을 선택하십시오.</p>
+              <p className="text-slate-400 text-xs mt-1 max-w-[200px] leading-relaxed">왼쪽 목록에서 세부 분석할 정합성 불일치 항목을 선택하십시오.</p>
             </div>
           )}
         </div>
